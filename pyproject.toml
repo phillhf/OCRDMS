@@ -9,7 +9,10 @@ description = "PDF-Stapel automatisch trennen, per OCR durchsuchbar machen und m
 requires-python = ">=3.11"
 license = "AGPL-3.0-or-later"
 dependencies = [
-    "pymupdf>=1.26",
+    "pymupdf>=2.2",
+    "pymupdf-layout>=2.2",
+    "pymupdf4llm>=2.2",
+    "onnxruntime>=1.20",
     "requests>=2.31",
     "fastapi>=0.115",
     "uvicorn[standard]>=0.30",

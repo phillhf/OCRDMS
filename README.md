@@ -5,6 +5,7 @@ Web-App für Windows, die eingescannte Papierstapel automatisch in einzelne, dur
 1. **Erfassen** – Eingangsordner (z. B. Scanner-Ziel), Upload per Drag & Drop oder **Scannen mit der Handy-Kamera** direkt im Browser (Blattkanten werden erkannt, das Bild begradigt und aufgehellt).
 2. **OCR** – jede Seite bekommt eine unsichtbare, durchsuchbare Textebene (Tesseract, in PyMuPDF eingebaut; deutsche Sprachdaten werden mitgeliefert).
 3. **Aufräumen** – leere Rückseiten (Duplex-Scan) werden entfernt, auf dem Kopf liegende Seiten gedreht.
+   Anschließend erkennt ein lokales KI-Modell (PyMuPDF Layout) Absätze, Überschriften und Tabellen und stellt den Text in Lesereihenfolge zusammen – Trennen und Verschlagworten arbeiten mit diesem Text (abschaltbar in den Einstellungen).
 4. **Trennen** – ein Stapel wird in einzelne Dokumente aufgeteilt: zuerst über Regeln („Seite 1 von 3“), sonst entscheidet ein lokales Sprachmodell über [Ollama](https://ollama.com). Dateien im Unterordner `Eingang\Einzeldokument` werden nicht getrennt.
 5. **Verschlagworten** – Titel, Dokumenttyp, Korrespondent, Datum und Tags; Tags und Typen ausschließlich aus einer festen, in der Weboberfläche pflegbaren Liste.
 6. **Ablage** – jedes Dokument als eigene PDF (Metadaten eingebettet) plus JSON-Datei im Ordner *Verarbeitet*; das Original wandert nach *Originale*.

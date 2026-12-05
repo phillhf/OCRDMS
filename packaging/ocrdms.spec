@@ -3,7 +3,7 @@
 
 from pathlib import Path
 
-from PyInstaller.utils.hooks import collect_submodules
+from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 
 ROOT = Path(SPECPATH).parent
 SRC = ROOT / "src" / "ocrdms"
@@ -11,13 +11,19 @@ SRC = ROOT / "src" / "ocrdms"
 hidden = (
     collect_submodules("uvicorn")
     + collect_submodules("ocrdms")
+    # Layout-Erkennung: Modelle (pymupdf/layout/resources) und onnxruntime
+    + collect_submodules("pymupdf.layout")
+    + collect_submodules("pymupdf4llm")
+    + collect_submodules("onnxruntime")
     + ["win32timezone", "win32serviceutil", "servicemanager", "pystray._win32", "multipart"]
 )
 
 a = Analysis(
     [str(ROOT / "packaging" / "entry.py")],
     pathex=[str(ROOT / "src")],
-    datas=[(str(SRC / "resources"), "ocrdms/resources")],
+    datas=[(str(SRC / "resources"), "ocrdms/resources")]
+    + collect_data_files("pymupdf", includes=["layout/**"])
+    + collect_data_files("pymupdf4llm"),
     hiddenimports=hidden,
     excludes=["tkinter", "matplotlib", "PySide6", "PyQt5", "PyQt6", "IPython", "pytest"],
     noarchive=False,

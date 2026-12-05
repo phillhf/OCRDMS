@@ -153,3 +153,42 @@ def test_pipeline_end_to_end_with_fake_model(tmp_path, monkeypatch):
     with pymupdf.open(tmp_path / "out" / out[0]) as d:
         assert d.page_count == 2
         assert d.metadata["keywords"] == "Privat, Energie"
+
+
+def test_page_marker_ignores_markdown_emphasis():
+    assert page_marker("**Seite 2 von 3**") == (2, 3)
+
+
+def test_layout_joins_table_rows():
+    """Die Layout-Erkennung hält Tabellenzeilen zusammen, die die reine OCR zerlegt."""
+    from ocrdms import layout
+    if not layout.available():
+        pytest.skip("Layout-Erkennung nicht installiert")
+    doc = pymupdf.open()
+    page = scanned_page(doc, "Rechnung Nr. 4711\n\nInspektion            1    189,00 EUR\n"
+                             "Ölfilter              1     18,90 EUR\n\nGesamt 207,90 EUR")
+    process_page(page)
+    texts = layout.page_texts(doc.tobytes(), [0])
+    assert "Rechnung" in texts[0]
+    line = next(z for z in texts[0].splitlines() if "Inspektion" in z)
+    assert "189,00" in line
+
+
+def test_pipeline_without_layout(tmp_path, monkeypatch):
+    """Mit abgeschalteter Layout-Erkennung bleibt der OCR-Text unverändert."""
+    s = Settings(layout_analysis=False)
+    p = Pipeline(s, Taxonomy())
+    called = []
+    monkeypatch.setattr("ocrdms.layout.page_texts", lambda *a: called.append(1) or {})
+    texts = {0: "Seite 1 von 2"}
+    assert p._layout_texts("x", b"", texts) == texts
+    assert called == []
+
+
+def test_layout_keeps_page_marker(monkeypatch):
+    """Verliert die Layout-Erkennung den Seitenvermerk, gilt für die Seite der OCR-Text."""
+    p = Pipeline(Settings(), Taxonomy())
+    monkeypatch.setattr("ocrdms.layout.page_texts",
+                        lambda *a: {0: "Brief ohne Vermerk", 1: "Fortsetzung\n\nSeite 2 von 2"})
+    out = p._layout_texts("x", b"", {0: "Brief\nSeite 1 von 2", 1: "Fortsetzung\nSeite 2 von 2"})
+    assert out == {0: "Brief\nSeite 1 von 2", 1: "Fortsetzung\n\nSeite 2 von 2"}

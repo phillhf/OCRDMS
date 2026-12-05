@@ -619,7 +619,8 @@ async function viewSettings(el) {
           <option value="pruefen" ${s.review_mode === "pruefen" ? "selected" : ""}>Unsichere Trennungen in „_Pruefen“ legen</option></select></label>
         <label class="field"><span>Als unsicher gilt unter (%)</span><input type="number" name="review_confidence" min="0" max="100" value="${s.review_confidence}"></label>
       </div>
-      <label class="check"><input type="checkbox" name="remove_blank_pages" ${s.remove_blank_pages ? "checked" : ""}><span>Leere Seiten (z. B. Rückseiten beim Duplex-Scan) entfernen</span></label></div>
+      <label class="check"><input type="checkbox" name="remove_blank_pages" ${s.remove_blank_pages ? "checked" : ""}><span>Leere Seiten (z. B. Rückseiten beim Duplex-Scan) entfernen</span></label>
+      <label class="check"><input type="checkbox" name="layout_analysis" ${s.layout_analysis ? "checked" : ""}><span>Layout-Erkennung: Absätze und Tabellen erkennen, bevor getrennt und verschlagwortet wird (genauer, etwas langsamer)</span></label></div>
     <div class="btn-row" style="margin-bottom:1.5rem"><button class="btn primary">Einstellungen speichern</button></div>
     </form>
 

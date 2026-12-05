@@ -19,9 +19,10 @@ import pymupdf
 from . import __version__
 from .classifier import DocumentMeta, classify
 from .config import Settings, Taxonomy
+from . import layout
 from .ocr import process_page
 from .ollama_client import OllamaClient, OllamaError
-from .splitter import Boundary, DocumentGroup, group_is_uncertain, split_pages
+from .splitter import Boundary, DocumentGroup, group_is_uncertain, page_marker, split_pages
 
 log = logging.getLogger(__name__)
 
@@ -162,6 +163,23 @@ class Pipeline:
         self.on_event("file_done", {"file": name, "documents": len(results)})
         return results
 
+    def _layout_texts(self, name: str, ocr_bytes: bytes, texts: dict[int, str]) -> dict[int, str]:
+        """Ersetzt den OCR-Text je Seite durch den Text der Layout-Erkennung (Absätze und
+        Tabellenzeilen zusammengefasst, Lesereihenfolge). Fehlt dort ein Seitenvermerk
+        („Seite 2 von 3“), den die OCR gefunden hat, bleibt für diese Seite der OCR-Text."""
+        if not self.s.layout_analysis:
+            return texts
+        self._check_cancel()
+        self._progress(name, "Layout", 1, 1)
+        better = layout.page_texts(ocr_bytes, list(texts))
+        merged = {}
+        for i, plain in texts.items():
+            lay = better.get(i)
+            merged[i] = lay if lay and (page_marker(lay) or not page_marker(plain)) else plain
+        if better:
+            log.info("%s: Layout-Erkennung für %d von %d Seite(n)", name, len(better), len(texts))
+        return merged
+
     def _process(self, path: Path, name: str, single: bool = False) -> list[dict]:
         with pymupdf.open(path) as src:
             if src.needs_pass:
@@ -186,6 +204,7 @@ class Pipeline:
         texts = {i: r.text for i, r in enumerate(page_info) if not r.blank}
         if not texts:
             raise ValueError("Alle Seiten sind leer")
+        texts = self._layout_texts(name, ocr_bytes, texts)
 
         # 2. Trennen (entfällt bei Einzeldokumenten)
         if single:

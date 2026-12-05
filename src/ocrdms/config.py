@@ -72,6 +72,7 @@ class Settings:
     ocr_language: str = "deu"
     remove_blank_pages: bool = True
     blank_ink_ratio: float = 0.004  # Anteil dunkler Pixel, unter dem eine Seite als leer gilt
+    layout_analysis: bool = True  # KI-Layout-Erkennung (Absätze, Tabellen) vor Trennen und Verschlagworten
 
     # "auto": alles direkt ablegen; "pruefen": unsichere Trennungen zur Prüfung markieren
     review_mode: str = "auto"

@@ -35,6 +35,7 @@ class DocumentGroup:
 
 def page_marker(text: str) -> tuple[int, int] | None:
     """Findet „Seite x von y“. Bei mehreren Treffern zählt der plausibelste (x ≤ y)."""
+    text = re.sub(r"[*_`]", "", text)  # Markdown-Hervorhebungen aus der Layout-Erkennung
     for m in _PAGE_MARK.finditer(text):
         x, y = int(m.group(1)), int(m.group(2))
         if 1 <= x <= y <= 200:
